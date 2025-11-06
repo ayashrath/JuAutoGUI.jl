@@ -1,6 +1,6 @@
 name = "JuAutoGUI"
 uuid = "c7cf3b2f-a099-4d56-9ad9-c43f2a810faa"
-authors = ["ayash"]
+authors = ["Ayash Rath"]
 version = "1.0.0-DEV"
 
 [compat]

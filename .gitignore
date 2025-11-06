@@ -1,1 +1,5 @@
+# the julia manifest files
 /Manifest*.toml
+
+# testing files
+/scratch

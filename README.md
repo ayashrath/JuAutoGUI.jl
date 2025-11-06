@@ -6,11 +6,12 @@ JuAutoGUI is a GUI automation package, created for Julia. It allows simulating h
 
 ## Current Plan
 
-Start working on getting the basics for making this work clear. After that is somewhat done, shall write it up and then start coding properly. The first focus for getting stuff working after defining the main rule sets will be to get it working for X11, after which I shall try other things like Wayland and then maybe later on Windows.
+Start working on getting the basics for making this work clear. After that is somewhat done, shall write it up and then start coding properly. The first focus for getting stuff working after defining the main rule sets will be to get it working for Linux (in general) then maybe later on Windows.
 
 ## To-Do
 
-Everything
+Mouse, Keyboard Input Handling - libevdev (Display server agnostic)
+Screen and Audio Capture - Pipewire (Display server agnostic)
 
 ## Progress
 
