@@ -18,9 +18,11 @@ a normal mouse has three extra buttons that need to be included for.
 
 """
 function create_mouse()
+	# create a new input and give it a name
 	dev = libevdev_new()
 	libevdev_set_name(dev, "temp_mouse")
 
+	# enable standard stuff in a mouse
 	libevdev_enable_event_type(dev, EV_REL)
 	libevdev_enable_event_code(dev, EV_REL, REL_X)  # data field is auto null
 	libevdev_enable_event_code(dev, EV_REL, REL_Y)
@@ -30,9 +32,11 @@ function create_mouse()
 	libevdev_enable_event_code(dev, EV_KEY, BTN_LEFT)
 	libevdev_enable_event_code(dev, EV_KEY, BTN_MIDDLE)
 
+	# sync it
 	libevdev_enable_event_type(dev, EV_SYN)
 	libevdev_enable_event_code(dev, EV_SYN, SYN_REPORT)
 
+	# create a uinput with it, free the original input and return the uinput
 	uidev = libevdev_uinput_create_from_device(dev)
 	libevdev_free(dev)
 
@@ -40,13 +44,14 @@ function create_mouse()
 end
 
 function move_mouse(uidev::LibUinputPtr, x_val_rel::Int, y_val_rel::Int)
+	# performs the movement - send x, y data and sync it
 	libevdev_uinput_write_event(uidev, EV_REL, REL_X, x_val_rel)
 	libevdev_uinput_write_event(uidev, EV_REL, REL_Y, y_val_rel)
-
 	libevdev_uinput_write_event(uidev, EV_SYN, SYN_REPORT, 0)
 end
 
 function destroy_uinput(uidev)
+	# destroys an input
 	libevdev_uinput_destroy(uidev)
 end
 
