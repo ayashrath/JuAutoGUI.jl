@@ -30,3 +30,9 @@ Also along with the problem, I need to figure out how to use test/ effectively a
 ## Contributing
 
 IDK, but I will need help later on (as I have not eat really grasped an idea yet). But if you have any suggestions, please get in touch with me directly, or just raise a issue on the repo.
+
+## Dependencies 
+
+Later on I shall make it such that it prompts that when working (probably), but for now. Also    
+
+1. libevdev-devel
