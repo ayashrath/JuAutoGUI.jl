@@ -15,12 +15,10 @@ ensure they are correct.
 
 module Libevdev
 
-using Libc # for strerror from C stuff
-
 export LibEvdevPtr, LibUinputPtr  # types
 
 # main functions
-export libevdev_new, libev_set_name, libevdev_enable_event_type,
+export libevdev_new, libevdev_set_name, libevdev_enable_event_type,
        libevdev_enable_event_code, libevdev_uinput_create_from_device,
        libevdev_uinput_write_event, libevdev_free, libevdev_uinput_destroy
 
@@ -80,7 +78,7 @@ const BTN_MIDDLE = Cuint(0x112)
 function _check_ret(ret_val::Cint, func_name::String)
 	if ret_val < 0
 		# libevdev returns negative errno, so we make it positive
-		err_msg = Libc.strerror(-ret_val)
+		err_msg = strerror(-ret_val)
 		error("Error in $func_name: $err_msg (code $ret_val)")
 	end
 	return nothing
@@ -109,7 +107,7 @@ wraps `libevdev_event_code_from_name()`.
 looks up an event code (like "REL_X") by its name, given its type (for this example - `EV_REL`).
 """
 function libevdev_event_code_from_name(type::Integer, name::String)
-	value = @ccall "libevdev".libevdev_event_code_from_name(Cuint(type), name::Cstring)::Cint
+	value = @ccall "libevdev".libevdev_event_code_from_name(type::Cuint, name::Cstring)::Cint
 	if value < 0
 		error("Unknown event code: $name for type $type")
 	end
@@ -143,7 +141,7 @@ libev_set_name(dev::LibEvdevPtr, name::String)
 wraps `libevdev_set_name()`.
 sets the name for an input device.
 """
-function libev_set_name(dev::LibEvdevPtr, name::String)
+function libevdev_set_name(dev::LibEvdevPtr, name::String)
 	# sets a name for a input device
 	@ccall "libevdev".libevdev_set_name(dev::LibEvdevPtr, name::Cstring)::Cvoid
 end
@@ -156,7 +154,7 @@ enables an event type for an input (for example`EV_REL` for relative motion).
 """
 function libevdev_enable_event_type(dev::LibEvdevPtr, type::Integer)
 	# enables an event type for an input (e.g., EV_REL for relative motion)
-	ret = @ccall "libevdev".libevdev_enable_event_type(dev::LibEvdevPtr, Cuint(type))::Cint
+	ret = @ccall "libevdev".libevdev_enable_event_type(dev::LibEvdevPtr, type::Cuint)::Cint
     _check_ret(ret, "libevdev_enable_event_type")
     return nothing
 end
@@ -172,8 +170,8 @@ function libevdev_enable_event_code(dev::LibEvdevPtr, type::Integer, code::Integ
 	# last arg is 'data', we don't use it so just pass C_NULL
 	ret = @ccall "libevdev".libevdev_enable_event_code(
         dev::LibEvdevPtr,
-        Cuint(type),
-        Cuint(code),
+        type::Cuint,
+        code::Cuint,
         C_NULL::Ptr{Cvoid}  # data field here is not used by us, thus ignored
     )::Cint
     _check_ret(ret, "libevdev_enable_event_code")
@@ -195,7 +193,7 @@ function libevdev_uinput_create_from_device(dev::LibEvdevPtr)
     uidev_ref = Ref{LibUinputPtr}() # This is the "out parameter"
 	ret = @ccall "libevdev".libevdev_uinput_create_from_device(
         dev::LibEvdevPtr,
-        LIBEVDEV_UINPUT_OPEN_MANAGED, # this is the -2 value
+        LIBEVDEV_UINPUT_OPEN_MANAGED::Cint, # this is the -2 value
         uidev_ref::Ref{LibUinputPtr}  # using ref here as referencing stuff in Julia instead of C
     )::Cint
 
@@ -214,9 +212,9 @@ function libevdev_uinput_write_event(uidev::LibUinputPtr, type::Integer, code::I
 	# performs an operation onto an event for a device (so like moving the mouse)
 	ret = @ccall "libevdev".libevdev_uinput_write_event(
         uidev::LibUinputPtr,
-        Cuint(type),
-        Cuint(code),
-        Cint(value)
+        type::Cuint,
+        code::Cuint,
+        value::Cint
     )::Cint
     _check_ret(ret, "libevdev_uinput_write_event")
     return nothing

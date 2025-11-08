@@ -12,6 +12,11 @@ Start working on getting the basics for making this work clear. After that is so
 
 Mouse, Keyboard Input Handling - libevdev (Display server agnostic)
 Screen and Audio Capture - Pipewire (Display server agnostic)
+Support for TTY (Linux) - reading text or pixel data based on the kind
+
+## Challenges
+
+Figuring out a way to get an absolute position of cursor with libevdev
 
 ## Progress
 
