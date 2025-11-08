@@ -86,6 +86,8 @@ function _check_ret(ret_val::Cint, func_name::String)
 	return nothing
 end
 
+
+# not using _check_ret here as here we don't really need to translate the error code
 """
 libevdev_event_type_from_name(name::String)::Cuint
 
@@ -126,7 +128,13 @@ creates a new libevdev object - a new and empty input device.
 function libevdev_new()
 	# creates a new libevdev object
 	# so just think of it as creating a new, empty input device
-	@ccall "libevdev".libevdev_new()::LibEvdevPtr
+	dev = @ccall "libevdev".libevdev_new()::LibEvdevPtr
+
+	if dev == C_NULL
+		error("Error: Failed to create device (returned NULL)")
+	end
+
+	return dev
 end
 
 """
@@ -138,7 +146,6 @@ sets the name for an input device.
 function libev_set_name(dev::LibEvdevPtr, name::String)
 	# sets a name for a input device
 	@ccall "libevdev".libevdev_set_name(dev::LibEvdevPtr, name::Cstring)::Cvoid
-    # no return value to check
 end
 
 """
@@ -167,7 +174,7 @@ function libevdev_enable_event_code(dev::LibEvdevPtr, type::Integer, code::Integ
         dev::LibEvdevPtr,
         Cuint(type),
         Cuint(code),
-        C_NULL::Ptr{Cvoid}
+        C_NULL::Ptr{Cvoid}  # data field here is not used by us, thus ignored
     )::Cint
     _check_ret(ret, "libevdev_enable_event_code")
     return nothing
@@ -180,7 +187,7 @@ wraps `libevdev_uinput_create_from_device()`.
 Uses an exisiting input device as a blueprint to create a virtual uinput device.
 
 This wrapper handles the C "out-parameter" and returns the new
-`LibUinputPtr` directly. - TODO
+`LibUinputPtr` directly.
 """
 function libevdev_uinput_create_from_device(dev::LibEvdevPtr)
     # Uses an exisiting input as a blueprint to create a uinput device
@@ -189,7 +196,7 @@ function libevdev_uinput_create_from_device(dev::LibEvdevPtr)
 	ret = @ccall "libevdev".libevdev_uinput_create_from_device(
         dev::LibEvdevPtr,
         LIBEVDEV_UINPUT_OPEN_MANAGED, # this is the -2 value
-        uidev_ref::Ref{LibUinputPtr}
+        uidev_ref::Ref{LibUinputPtr}  # using ref here as referencing stuff in Julia instead of C
     )::Cint
 
     _check_ret(ret, "libevdev_uinput_create_from_device")
