@@ -17,6 +17,8 @@ Support for TTY (Linux) - reading text or pixel data based on the kind
 ## Challenges
 
 Figuring out a way to get an absolute position of cursor with libevdev
+Add sleep timers to allow userspace to get stuff done
+Type cast everything that makes sense
 
 ## Progress
 

@@ -10,12 +10,43 @@ module LinuxHelper
 include("libevdev.jl")
 using .Libevdev
 
+# export
+export create_mouse, move_mouse, destroy_uinput
 
 """
 Creating a mouse input which can be understood by normal desktops that use stuff like
 libinput. If say I just create a thing to move the cursor, it doesn't really work - as 
 a normal mouse has three extra buttons that need to be included for.
 
+Using a tablet interface as we are using system calls, thus saying a cursor to 
+move by say 5 units might not translate to exactly 5 units - can be less or more based on
+the stuff that dictates movement like cursor acceleration. Thus using a tablet interface that 
+works with ABS - removes the hassel.
+
+Though I guess if you are trying to make a thing to fool a detection software,
+it would be smarter to have rel inputs and correct them with a feedback loop (kinda) on the fly
+to make it look human - shall deal with it later (maybe)
+"""
+
+mutable struct VMouse  # Virtual-Mouse
+	uidev::LibUinputPtr  # the device
+	x::Int  # the current pos (tracking it as easier to access, than calling the value each time)
+	y::Int
+	max_x::Int  # for calc (making sure stuff within bounds)
+	max_y::Int
+end
+
+
+"""
+create_mouse()
+
+Creates a new virtual input device (only one can operate at a time, but can be useful when dealing
+with different portions of stuff? - its not a bug but a feature). Uses absolute positioning for
+pixel-perfect cursor control.
+
+Later should have a thing that enforces bounds - right now doesn't do it. Currently a bug,
+but if enforced can be seen as a feature, as we can have different inputs (not ideal) for 
+different portions of the screen and implement different logics for each. 
 """
 function create_mouse()
 	# create a new input and give it a name
